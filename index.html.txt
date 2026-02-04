@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora / Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f0f0;
+            gap: 15px;
+        }
+
+        .idioma-switch {
+            display: flex;
+            gap: 10px;
+        }
+
+        .idioma-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #2d2d2d;
+            color: white;
+        }
+
+        .idioma-btn.activo {
+            background-color: #ff9500;
+        }
+
+        .calculadora {
+            background-color: #2d2d2d;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        #pantalla {
+            width: 100%;
+            height: 80px;
+            margin-bottom: 15px;
+            padding: 10px;
+            text-align: right;
+            font-size: 2.5rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+            color: #2d2d2d;
+        }
+
+        .fila {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            height: 60px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: #4d4d4d;
+            color: white;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #666666;
+        }
+
+        .operador {
+            background-color: #ff9500;
+        }
+
+        .operador:hover {
+            background-color: #ffb74d;
+        }
+
+        .igual {
+            background-color: #4caf50;
+        }
+
+        .igual:hover {
+            background-color: #81c784;
+        }
+
+        .borrar {
+            background-color: #f44336;
+        }
+
+        .borrar:hover {
+            background-color: #e57373;
+        }
+    </style>
+</head>
+<body>
+    <div class="idioma-switch">
+        <button class="idioma-btn activo" id="btn-es">Español</button>
+        <button class="idioma-btn" id="btn-en">English</button>
+    </div>
+
+    <div class="calculadora" id="calculadora">
+        <input type="text" id="pantalla" readonly>
+        <div class="fila">
+            <button class="borrar" id="btn-c">C</button>
+            <button class="borrar" id="btn-back">←</button>
+            <button class="operador" onclick="agregarValor('%')">%</button>
+            <button class="operador" onclick="agregarValor('/')">/</button>
+        </div>
+        <div class="fila">
+            <button onclick="agregarValor('7')">7</button>
+            <button onclick="agregarValor('8')">8</button>
+            <button onclick="agregarValor('9')">9</button>
+            <button class="operador" onclick="agregarValor('*')">*</button>
+        </div>
+        <div class="fila">
+            <button onclick="agregarValor('4')">4</button>
+            <button onclick="agregarValor('5')">5</button>
+            <button onclick="agregarValor('6')">6</button>
+            <button class="operador" onclick="agregarValor('-')">-</button>
+        </div>
+        <div class="fila">
+            <button onclick="agregarValor('1')">1</button>
+            <button onclick="agregarValor('2')">2</button>
+            <button onclick="agregarValor('3')">3</button>
+            <button class="operador" onclick="agregarValor('+')">+</button>
+        </div>
+        <div class="fila">
+            <button onclick="agregarValor('00')">00</button>
+            <button onclick="agregarValor('0')">0</button>
+            <button onclick="agregarValor('.')">.</button>
+            <button class="igual" id="btn-equal">=</button>
+        </div>
+    </div>
+
+    <script>
+        let idiomaActual = 'es';
+        const pantalla = document.getElementById('pantalla');
+        const btnEs = document.getElementById('btn-es');
+        const btnEn = document.getElementById('btn-en');
+        const btnC = document.getElementById('btn-c');
+        const btnBack = document.getElementById('btn-back');
+        const btnEqual = document.getElementById('btn-equal');
+
+        // Cambiar idioma
+        btnEs.addEventListener('click', () => cambiarIdioma('es'));
+        btnEn.addEventListener('click', () => cambiarIdioma('en'));
+
+        function cambiarIdioma(idioma) {
+            idiomaActual = idioma;
+            btnEs.classList.toggle('activo', idioma === 'es');
+            btnEn.classList.toggle('activo', idioma === 'en');
+            
+            if (idioma === 'es') {
+                btnC.textContent = 'C';
+                btnBack.textContent = '←';
+                btnEqual.textContent = '=';
+                document.title = 'Calculadora';
+            } else {
+                btnC.textContent = 'C';
+                btnBack.textContent = '←';
+                btnEqual.textContent = '=';
+                document.title = 'Calculator';
+                // Si hay error en pantalla, cambiar texto
+                if (pantalla.value === 'Error') pantalla.value = 'Error';
+            }
+        }
+
+        function agregarValor(valor) {
+            // Si hay error, limpiar antes de agregar nuevo valor
+            if (pantalla.value === 'Error' || pantalla.value === 'Error') {
+                pantalla.value = '';
+            }
+            pantalla.value += valor;
+        }
+
+        function borrarTodo() {
+            pantalla.value = '';
+        }
+
+        function borrarUltimo() {
+            pantalla.value = pantalla.value.slice(0, -1);
+        }
+
+        function calcularResultado() {
+            try {
+                let resultado = eval(pantalla.value);
+                pantalla.value = resultado;
+            } catch (error) {
+                pantalla.value = idiomaActual === 'es' ? 'Error' : 'Error';
+            }
+        }
+
+        // Asignar funciones a botones de limpieza e igual
+        btnC.addEventListener('click', borrarTodo);
+        btnBack.addEventListener('click', borrarUltimo);
+        btnEqual.addEventListener('click', calcularResultado);
+    </script>
+</body>
+</html>
